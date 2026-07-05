@@ -1,0 +1,32 @@
+[
+  {
+    "id": "blida",
+    "name": "KNM Doors-Tec Blida Showroom",
+    "region": "Blida, Algérie",
+    "address": "Route de Boufarik, Blida 09000",
+    "phone": "+213 (0) 558 92 17 40",
+    "imageUrl": "/images/showroom-blida.jpg",
+    "createdAt": "2026-07-04T22:38:54.919Z",
+    "updatedAt": "2026-07-04T22:38:54.919Z"
+  },
+  {
+    "id": "msila",
+    "name": "KNM Doors-Tec M'Sila Gallery",
+    "region": "M'Sila, Algérie",
+    "address": "Cité des 1700 Logements, M'Sila 28000",
+    "phone": "+213 (0) 557 34 21 56",
+    "imageUrl": "/images/showroom-msila.jpg",
+    "createdAt": "2026-07-04T22:38:54.919Z",
+    "updatedAt": "2026-07-04T22:38:54.919Z"
+  },
+  {
+    "id": "oran",
+    "name": "KNM Doors-Tec Oran Flagship",
+    "region": "Oran, Algérie",
+    "address": "Boulevard de l'Indépendance, Oran 31000",
+    "phone": "+213 (0) 560 78 90 12",
+    "imageUrl": "/images/showroom-oran.jpg",
+    "createdAt": "2026-07-04T22:38:54.919Z",
+    "updatedAt": "2026-07-04T22:38:54.919Z"
+  }
+]

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Maison Élite — Door Visualizer (Puter Demo)</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    body {
+      font-family: 'Playfair Display', serif;
+      background: #1A1208;
+      color: #F7F3EE;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+      gap: 24px;
+    }
+    h1 { color: #C49A3C; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .panel {
+      background: #2A1F10;
+      border: 1px solid #C49A3C44;
+      border-radius: 4px;
+      padding: 24px;
+    }
+    label { color: #C49A3C; font-size: 14px; display: block; margin-bottom: 8px; }
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: #1A1208;
+      border: 1px dashed #C49A3C;
+      color: #F7F3EE;
+      cursor: pointer;
+    }
+    button {
+      background: #C49A3C;
+      color: #1A1208;
+      border: none;
+      padding: 14px 32px;
+      font-size: 16px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+      margin-top: 16px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #status {
+      color: #C49A3C;
+      font-style: italic;
+      min-height: 24px;
+      text-align: center;
+    }
+    #result img {
+      width: 100%;
+      border: 1px solid #C49A3C;
+    }
+    #result { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <h1>🚪 Door Visualizer — Powered by Puter.js</h1>
+  <p id="status">في انتظار تسجيل الدخول...</p>
+
+  <div class="container">
+    <!-- لوحة اختيار الباب -->
+    <div class="panel">
+      <label>صورة الباب (من كتالوج الموقع)</label>
+      <input type="file" id="doorInput" accept="image/*">
+      <small style="color:#7A6E62">في الإنتاج: يُختار تلقائياً من الكتالوج</small>
+    </div>
+
+    <!-- لوحة رفع صورة الغرفة -->
+    <div class="panel">
+      <label>صورة الغرفة / الإطار (يرفعها المستخدم)</label>
+      <input type="file" id="roomInput" accept="image/*">
+      <small style="color:#7A6E62">صورة واضحة لمكان تركيب الباب</small>
+    </div>
+
+    <!-- زر التوليد -->
+    <div class="panel" style="grid-column: 1 / -1;">
+      <button id="generateBtn" disabled>✨ عرض الباب في المكان</button>
+    </div>
+
+    <!-- النتيجة -->
+    <div class="panel" id="result" style="display:none;">
+      <label>النتيجة</label>
+      <img id="resultImg" src="" alt="Result">
+      <button id="downloadBtn" style="margin-top:12px; background:#1A1208; color:#C49A3C; border: 1px solid #C49A3C;">
+        ⬇ تحميل الصورة
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ── 1. تسجيل الدخول بـ Puter ──────────────────────────
+    // puter.auth.signIn() يفتح نافذة popup لتسجيل الدخول
+    // إذا كان المستخدم مسجلاً مسبقاً لا تظهر النافذة
+    async function initPuter() {
+      try {
+        const isSignedIn = await puter.auth.isSignedIn();
+
+        if (!isSignedIn) {
+          document.getElementById('status').textContent = 
+            '🔐 يرجى تسجيل الدخول بحساب Puter المجاني...';
+          await puter.auth.signIn();
+        }
+
+        const user = await puter.auth.getUser();
+        document.getElementById('status').textContent = 
+          `✅ مرحباً ${user.username} — جاهز للتوليد`;
+        document.getElementById('generateBtn').disabled = false;
+
+      } catch (err) {
+        document.getElementById('status').textContent = 
+          '❌ فشل تسجيل الدخول: ' + err.message;
+      }
+    }
+
+    // ── 2. تحويل الصورة إلى Data URL ──────────────────────
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ── 3. التوليد الرئيسي ─────────────────────────────────
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+      const doorFile = document.getElementById('doorInput').files[0];
+      const roomFile = document.getElementById('roomInput').files[0];
+
+      if (!doorFile || !roomFile) {
+        alert('يرجى اختيار صورة الباب وصورة الغرفة');
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ جاري التوليد...';
+      document.getElementById('status').textContent = 
+        '🤖 FLUX.1 Kontext يعمل على دمج الصورتين...';
+
+      try {
+        // تحويل صورة الغرفة إلى Data URL لإرسالها كـ image_url
+        // ملاحظة: في الإنتاج الحقيقي، الصورة ترفع أولاً لـ Firebase Storage
+        // وتُرسل الـ URL الخارجي. هنا نستخدم Data URL للتجربة المحلية.
+        const roomDataURL = await fileToDataURL(roomFile);
+
+        // استدعاء FLUX.1 Kontext Pro لتعديل الصورة
+        // image_url: صورة الغرفة كمرجع للتعديل
+        // prompt: وصف التعديل المطلوب
+        const resultImg = await puter.ai.txt2img(
+          `This is a room photo with a doorway or wall opening. 
+           Replace or install a luxury wooden door in the doorway/opening visible in this image.
+           The door should match the perspective, scale, lighting, and shadows of the room.
+           Make it look like a professional architectural photorealistic visualization.
+           Do not change anything else in the room.`,
+          {
+            model: "black-forest-labs/flux.1-kontext-pro",
+            image_url: roomDataURL,  // ← صورة الغرفة كمدخل
+          }
+        );
+
+        // عرض النتيجة
+        document.getElementById('result').style.display = 'block';
+        const resultImgEl = document.getElementById('resultImg');
+        resultImgEl.src = resultImg.src;
+
+        // زر التحميل
+        document.getElementById('downloadBtn').onclick = () => {
+          const a = document.createElement('a');
+          a.href = resultImg.src;
+          a.download = 'door-visualization.jpg';
+          a.click();
+        };
+
+        document.getElementById('status').textContent = '✅ تم التوليد بنجاح!';
+
+      } catch (err) {
+        document.getElementById('status').textContent = '❌ خطأ: ' + err.message;
+        console.error('Puter error:', err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ عرض الباب في المكان';
+      }
+    });
+
+    // تشغيل التهيئة عند فتح الصفحة
+    initPuter();
+  </script>
+</body>
+</html>

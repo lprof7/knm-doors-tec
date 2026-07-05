@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Core brand */
+    --color-primary: #1A1208;
+    --color-on-primary: #ffffff;
+    --color-primary-container: #231a0f;
+    --color-accent: #C49A3C;
+    --color-accent-container: #fdce6a;
+
+    /* Surface palette (from Stitch) */
+    --color-surface: #fef8f6;
+    --color-surface-dim: #ded9d7;
+    --color-surface-bright: #fef8f6;
+    --color-surface-container: #f2edea;
+    --color-surface-container-high: #ece7e5;
+
+    /* Text */
+    --color-on-surface: #1d1b1a;
+    --color-on-surface-variant: #4d463e;
+    --color-outline: #7e766d;
+  }
+}
+
+.gold-dash-border {
+  border: 2px dashed var(--color-accent);
+}
+
+.spinner {
+  border: 3px solid rgba(196, 154, 60, 0.2);
+  border-top: 3px solid var(--color-accent);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progress-bar {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.animate-progress {
+  animation: progress-bar 2s ease-in-out infinite;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.4s ease-out;
+}
+
+.animate-slide-in {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 2s linear infinite;
+}
+
+.keyline {
+  border: 1px solid rgba(26, 18, 8, 0.1);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

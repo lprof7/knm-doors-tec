@@ -7,8 +7,7 @@
       "config": {
         "includeFiles": [
           "server/data/images/**",
-          "server/data/*.json",
-          "server/.env"
+          "server/data/*.json"
         ]
       }
     },
@@ -24,6 +23,5 @@
     { "src": "/api/(.*)", "dest": "api/index.ts" },
     { "src": "/images/(.*)", "dest": "api/index.ts" },
     { "src": "/(.*)", "dest": "client/$1" }
-  ],
-  "installCommand": "npm --prefix server install && npm --prefix client install"
+  ]
 }

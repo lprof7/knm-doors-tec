@@ -25,5 +25,5 @@
     { "src": "/images/(.*)", "dest": "api/index.ts" },
     { "src": "/(.*)", "dest": "client/$1" }
   ],
-  "installCommand": "cd server && npm install && cd ../client && npm install && cd .."
+  "installCommand": "npm --prefix server install && npm --prefix client install"
 }

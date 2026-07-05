@@ -9,19 +9,29 @@ const replicate = apiKey ? new Replicate({ auth: apiKey }) : null;
 const COMPOSE_PROMPT = (doorName: string) =>
   `Precisely composite the door from the top-right corner into the doorway opening in the main room photo.
 
-## CRITICAL RULES — STRICTLY FOLLOW:
+## CRITICAL — YOU MUST ANALYZE AND PRESERVE THE DOOR IN EXACT DETAIL:
 
-1. **DOOR**: Take the door from the top-right corner. Place it into the doorway. Preserve its exact appearance — same shape, material, wood grain, finish, hardware, handle, color, and all details. Do NOT modify, redesign, or reinterpret the door.
+1. **DEEP DOOR ANALYSIS — DO NOT SKIP**: Before compositing, carefully analyze every pixel of the door in the top-right corner. You must extract and preserve ALL of the following exactly:
+   - Exact shape and proportions of the door panels
+   - Exact wood grain pattern, direction, and color
+   - Exact finish — gloss level, texture (matte, satin, glossy)
+   - Exact hardware — handle design, finish, position, size
+   - Exact hinges, keyhole, or any metal accents — shape and color
+   - Exact paneling — number of panels, their shapes, depths, and borders
+   - Exact carvings, moldings, or decorative elements
+   - Exact color — every shade, tone, highlight, and shadow on the door
+   - Exact edges — beveled, straight, rounded
+   - The door must look like a PHOTO of the same door cut and placed into the room, NOT a reinterpretation or redesign.
 
-2. **ROOM / WALL**: Keep the room and wall EXACTLY as they are — same wall texture, color, flooring, furniture, lighting, decorations. Do NOT change, remove, or alter any existing element in the room.
+2. **DOOR PLACEMENT**: Place the EXACT door (with ALL its original details intact) into the doorway. Match the perspective, scale, and angle. The door must look physically installed — same material, same design, same hardware, same everything.
 
-3. **COMPOSITING ONLY**: Only place the door into the doorway opening. Match the perspective, scale, and angle of the frame. Do NOT blend, morph, or change the door's design.
+3. **ROOM / WALL — DO NOT TOUCH**: Keep the room and wall EXACTLY as they are. Do NOT change wall color, texture, flooring, furniture, lighting fixtures, decorations, ceiling, or any existing element. Only the doorway area should change (to show the new door).
 
-4. **LIGHTING**: Match the door's lighting to the room — add realistic shadows where the door meets the frame, but do not change the door's original colors or materials.
+4. **LIGHTING**: Only add realistic cast shadows where the door meets the frame and floor. Do NOT change the door's original colors, brightness, or contrast to match the room — only add shadows around its edges for realism.
 
-5. **NO CREATIVE CHANGES**: Do not add anything new. Do not remove anything existing. Do not change wall colors, flooring, furniture, or decorations. Do not add text, watermarks, borders, or annotations.
+5. **NO CREATIVE CHANGES**: Zero modifications. No redesign. No reinterpretation. No new elements. No removed elements. No text. No watermarks. No borders. No annotations. No artistic license.
 
-6. **OUTPUT**: The final image must look like the original room photo with only the door composited in — nothing else changed.`;
+6. **OUTPUT**: The result must look identical to the original room photo EXCEPT that the doorway now contains the exact door from the reference image, with all its original details perfectly preserved.`;
 
 async function combineImages(roomBase64: string, doorBase64: string): Promise<string> {
   const roomBuf = Buffer.from(roomBase64, 'base64');

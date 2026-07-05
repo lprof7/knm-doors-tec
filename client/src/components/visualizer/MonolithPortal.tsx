@@ -20,15 +20,8 @@ export default function MonolithPortal() {
     renderer.toneMappingExposure = 1.5;
     container.appendChild(renderer.domElement);
 
-    const WALNUT_COLOR = 0xA0845C;
     const GOLD_COLOR = 0xFFD700;
     const EMISSIVE_GOLD = 0xCC8800;
-
-    const walnutMat = new THREE.MeshStandardMaterial({
-      color: WALNUT_COLOR,
-      roughness: 0.3,
-      metalness: 0.2
-    });
 
     const goldMat = new THREE.MeshStandardMaterial({
       color: GOLD_COLOR,
@@ -38,53 +31,7 @@ export default function MonolithPortal() {
       emissiveIntensity: 0.5
     });
 
-    const mainGroup = new THREE.Group();
-    mainGroup.scale.set(1.8, 1.8, 1.8);
-    scene.add(mainGroup);
-
-    // 1. Monumental Frame (Multi-tiered Walnut)
-    for (let i = 0; i < 3; i++) {
-      const scale = 1 - (i * 0.1);
-      const depth = 0.5 + (i * 0.1);
-      const tier = new THREE.Mesh(
-        new THREE.BoxGeometry(4.2 * scale, 6.2 * scale, depth),
-        walnutMat
-      );
-      tier.position.z = i * 0.05;
-      mainGroup.add(tier);
-    }
-
-    const portalVoid = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.2, 5.2),
-      new THREE.MeshBasicMaterial({ color: 0x000000 })
-    );
-    portalVoid.position.z = 0.3;
-    mainGroup.add(portalVoid);
-
-    // 2. Complex Lattice Work
-    const latticeCount = 12;
-    for (let i = 0; i < latticeCount; i++) {
-      const xPos = (i / (latticeCount - 1) - 0.5) * 3.2;
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 5.2, 8), goldMat);
-      rod.position.set(xPos, 0, 0.35);
-      mainGroup.add(rod);
-
-      for (let j = 0; j < 5; j++) {
-        const node = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), goldMat);
-        node.position.set(xPos, (j / 4 - 0.5) * 5.2, 0.35);
-        mainGroup.add(node);
-      }
-    }
-
-    for (let i = 0; i < 6; i++) {
-      const yPos = (i / 5 - 0.5) * 5.2;
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 3.2, 8), goldMat);
-      bar.rotation.z = Math.PI / 2;
-      bar.position.set(0, yPos, 0.35);
-      mainGroup.add(bar);
-    }
-
-    // 3. Celestial Orbits
+    // Celestial Orbits
     const orbits: { mesh: THREE.Mesh; baseRX: number; baseRY: number; offset: number }[] = [];
     const ringCount = 5;
     for (let i = 0; i < ringCount; i++) {
@@ -148,9 +95,9 @@ export default function MonolithPortal() {
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
     scene.add(ambientLight);
 
-    const internalLight = new THREE.PointLight(GOLD_COLOR, 8, 12);
-    internalLight.position.set(0, 0, 0.5);
-    mainGroup.add(internalLight);
+    const internalLight = new THREE.PointLight(GOLD_COLOR, 8, 20);
+    internalLight.position.set(0, 0, 2);
+    scene.add(internalLight);
 
     const rimLight = new THREE.DirectionalLight(0xffffff, 1.5);
     rimLight.position.set(5, 5, -5);
@@ -164,7 +111,6 @@ export default function MonolithPortal() {
 
     // Interaction State
     const mouse = { x: 0, y: 0 };
-    const targetRotation = { x: 0, y: 0 };
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
@@ -187,14 +133,6 @@ export default function MonolithPortal() {
     function animate() {
       frameId = requestAnimationFrame(animate);
       time += 0.01;
-
-      targetRotation.y = mouse.x * 0.2;
-      targetRotation.x = -mouse.y * 0.2;
-
-      mainGroup.rotation.y += (targetRotation.y - mainGroup.rotation.y) * 0.05;
-      mainGroup.rotation.x += (targetRotation.x - mainGroup.rotation.x) * 0.05;
-
-      mainGroup.position.y = Math.sin(time * 0.5) * 0.15;
 
       orbits.forEach((orbit, idx) => {
         orbit.mesh.rotation.x += (orbit.baseRX + mouse.y * (0.6 + idx * 0.25) - orbit.mesh.rotation.x) * 0.03;

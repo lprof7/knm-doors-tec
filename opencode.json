@@ -9,5 +9,15 @@
         "X-Goog-Api-Key": "AQ.Ab8RN6IcY7SD43XRUfhDvPrN29_ehUz_cSMpHE3UKZUbVTxiPw"
       }
     }
+    ,
+    "github": {
+      "type": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "enabled": true,
+      "oauth": false,
+      "headers": {
+        "Authorization": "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"
+      }
+    }
   }
 }

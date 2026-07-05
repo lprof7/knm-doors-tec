@@ -1,12 +1,28 @@
 import { Request, Response, NextFunction } from 'express';
 import { db, uploadImage } from '../services/firebase.service';
 
-export function debug(req: Request, res: Response) {
-  const key = process.env.REPLICATE_API_KEY || process.env.REPLICATE_API_TOKEN || '';
+export async function debug(req: Request, res: Response) {
+  const key = (process.env.REPLICATE_API_KEY || process.env.REPLICATE_API_TOKEN || '').trim();
+  let testResult: any = { notTested: true };
+  if (key) {
+    try {
+      const r = await fetch('https://api.replicate.com/v1/models', {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      testResult = { status: r.status, ok: r.ok };
+      if (!r.ok) {
+        const text = await r.text();
+        testResult.body = text.substring(0, 200);
+      }
+    } catch (e: any) {
+      testResult = { error: e.message };
+    }
+  }
   res.json({
-    replicateKeySet: !!key.trim(),
-    keyLength: key.trim().length,
-    keyPrefix: key.trim() ? key.trim().substring(0, 5) + '...' : 'N/A',
+    replicateKeySet: !!key,
+    keyLength: key.length,
+    keyPrefix: key ? key.substring(0, 5) + '...' : 'N/A',
+    testResult,
     envKeys: Object.keys(process.env).filter(k => k.includes('REPLICATE') || k.includes('API')),
   });
 }

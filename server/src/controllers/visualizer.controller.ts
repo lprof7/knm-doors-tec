@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { db } from '../services/firebase.service';
 import { composeDoorIntoRoom } from '../services/gemini.service';
+import { composeDoorIntoRoomWithReplicate } from '../services/replicate.service';
 
 function extractBase64FromDataUrl(dataUrl: string): string {
   const commaIndex = dataUrl.indexOf(',');
@@ -108,6 +109,65 @@ export async function compose(req: Request, res: Response, next: NextFunction) {
     console.error('[VisualizerController] ===== COMPOSE ERROR =====');
     console.error('[VisualizerController] Error:', error.message);
     console.error('[VisualizerController] Stack:', error.stack);
+    next(error);
+  }
+}
+
+export async function replicateCompose(req: Request, res: Response, next: NextFunction) {
+  console.log('\n[VisualizerController] ===== REPLICATE COMPOSE REQUEST RECEIVED =====');
+
+  try {
+    const { doorId, roomImageBase64 } = req.body;
+
+    if (!doorId || !roomImageBase64) {
+      return res.status(400).json({
+        success: false,
+        error: 'doorId and roomImageBase64 are required',
+      });
+    }
+
+    if (roomImageBase64.length > 25 * 1024 * 1024) {
+      return res.status(400).json({
+        success: false,
+        error: 'Room image is too large. Please upload a smaller image (max 20MB).',
+      });
+    }
+
+    const door = await db.getDoc('doors', doorId);
+    if (!door) {
+      return res.status(404).json({ success: false, error: 'Door not found' });
+    }
+
+    let doorBase64: string;
+    if (door.imageUrl?.startsWith('data:')) {
+      doorBase64 = extractBase64FromDataUrl(door.imageUrl);
+    } else if (door.imageUrl?.startsWith('/images/')) {
+      doorBase64 = readImageFileAsBase64(door.imageUrl);
+    } else {
+      throw new Error('Door image is not available. Please check the door configuration.');
+    }
+
+    let cleanRoomBase64 = roomImageBase64;
+    if (roomImageBase64.startsWith('data:')) {
+      const commaIndex = roomImageBase64.indexOf(',');
+      if (commaIndex !== -1) cleanRoomBase64 = roomImageBase64.substring(commaIndex + 1);
+    }
+
+    console.log('[VisualizerController] Calling Replicate composeDoorIntoRoomWithReplicate...');
+    const startTime = Date.now();
+    const resultImage = await composeDoorIntoRoomWithReplicate(doorBase64, cleanRoomBase64, door.name);
+    const elapsed = Date.now() - startTime;
+    console.log('[VisualizerController] Replicate returned result in', elapsed, 'ms');
+
+    res.json({
+      success: true,
+      resultImage,
+      doorName: door.name,
+    });
+
+  } catch (error: any) {
+    console.error('[VisualizerController] ===== REPLICATE COMPOSE ERROR =====');
+    console.error('[VisualizerController] Error:', error.message);
     next(error);
   }
 }

@@ -1,5 +1,4 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { composeDoorWithPuter } from '../../services/puter.service';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { Download, RefreshCw, AlertCircle, Edit, Upload, Move, UnfoldHorizontal, ArrowRight } from 'lucide-react';
@@ -84,20 +83,20 @@ export default function Visualizer() {
     };
   }, [uploadRoomImage]);
 
-  useEffect(() => {
-    if (window.puter) {
-      window.puter.apiKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InYyIn0.eyJ0IjoidCIsInYiOiIyIiwidG9rZW5fdWlkIjoiNWI1MTIxOTktYWRiNC00ZWQwLThkY2UtMTc3NjgyZDQwZjljIiwidXUiOiIreUhyVk43c1JuUy93djU2NXd4YUtBPT0iLCJzdSI6ImFTQ0k3VWEvU1lPOXNzdXdDclhWbnc9PSIsImFpIjoiK3lIclZON3NSblMvd3Y1NjV3eGFLQT09IiwiZnVsbF9hY2Nlc3MiOnRydWUsImlhdCI6MTc4MzE3MDczN30.xwdyKfAwWdGMesP5erkAFV6qp5grQMj3cTIVQaoM5JI";
-    }
-  }, []);
-
   const handleCompose = useCallback(async () => {
     if (!selectedDoor || !roomImageBase64) return;
     useVisualizerStore.setState({ currentState: 'processing', errorMessage: null });
     try {
-      const resultSrc = await composeDoorWithPuter(roomImageBase64, selectedDoor.name);
-      setResult(resultSrc);
+      const { data } = await axios.post('/api/visualizer/replicate-compose', {
+        doorId: selectedDoor.id,
+        roomImageBase64,
+      });
+      setResult(data.resultImage);
     } catch (err: any) {
-      useVisualizerStore.setState({ currentState: 'error', errorMessage: err.message });
+      useVisualizerStore.setState({
+        currentState: 'error',
+        errorMessage: err.response?.data?.error || err.message || 'Composition failed',
+      });
     }
   }, [selectedDoor, roomImageBase64, setResult]);
 
@@ -251,7 +250,7 @@ export default function Visualizer() {
               <div className="w-48 h-1 bg-accent/20 rounded-full mt-8 overflow-hidden">
                 <div className="h-full w-full bg-accent rounded-full animate-progress" />
               </div>
-              <p className="font-sans text-[10px] text-on-surface-variant mt-6 max-w-xs">FLUX.1 Kontext Pro is processing your image. This may take up to 30 seconds.</p>
+              <p className="font-sans text-[10px] text-on-surface-variant mt-6 max-w-xs">AI compositing via Replicate. This may take up to 30 seconds.</p>
             </div>
           </div>
         )}

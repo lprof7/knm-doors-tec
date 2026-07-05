@@ -59,8 +59,11 @@ export default function Collection() {
       {/* Hero */}
       <section className="relative h-screen w-full flex items-center overflow-hidden bg-primary">
         <ShaderBackground />
-        <div className="relative z-10 w-full px-margin-mobile md:px-margin-desktop grid grid-cols-1 md:grid-cols-12 gap-gutter items-center" ref={heroRef}>
-          <div className="md:col-span-7 fade-up" id="hero-content">
+        <div className="absolute inset-0 z-[5]">
+          <MonolithPortal />
+        </div>
+        <div className="relative z-10 w-full px-margin-mobile md:px-margin-desktop" ref={heroRef}>
+          <div className="max-w-2xl fade-up" id="hero-content">
             <h1 className="font-display text-4xl md:text-7xl lg:text-8xl text-white drop-shadow-2xl mb-6 leading-tight">
               Crafted for <br /><span className="italic font-normal">Permanence.</span>
             </h1>
@@ -78,9 +81,6 @@ export default function Collection() {
                 The Process
               </button>
             </div>
-          </div>
-          <div className="md:col-span-5 h-[500px] md:h-[600px] relative fade-up hidden md:block">
-            <MonolithPortal />
           </div>
         </div>
       </section>

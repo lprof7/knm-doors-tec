@@ -9,6 +9,7 @@ dotenv.config();
 import { showroomsRouter } from './routes/showrooms.routes';
 import { doorsRouter } from './routes/doors.routes';
 import { configRouter } from './routes/config.routes';
+import { visualizerRouter } from './routes/visualizer.routes';
 import { errorMiddleware } from './middleware/error.middleware';
 
 const app = express();
@@ -29,6 +30,7 @@ app.use('/images', express.static(path.join(__dirname, '../data/images')));
 app.use('/api/showrooms', showroomsRouter);
 app.use('/api/doors', doorsRouter);
 app.use('/api/config', configRouter);
+app.use('/api/visualizer', visualizerRouter);
 
 // Error Handling
 app.use(errorMiddleware);

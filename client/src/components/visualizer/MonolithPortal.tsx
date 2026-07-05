@@ -39,6 +39,7 @@ export default function MonolithPortal() {
     });
 
     const mainGroup = new THREE.Group();
+    mainGroup.scale.set(1.8, 1.8, 1.8);
     scene.add(mainGroup);
 
     // 1. Monumental Frame (Multi-tiered Walnut)
@@ -84,41 +85,64 @@ export default function MonolithPortal() {
     }
 
     // 3. Celestial Orbits
-    const orbits: { mesh: THREE.Mesh; speedX: number; speedY: number }[] = [];
-    const ringCount = 4;
+    const orbits: { mesh: THREE.Mesh; baseRX: number; baseRY: number; offset: number }[] = [];
+    const ringCount = 5;
     for (let i = 0; i < ringCount; i++) {
-      const radius = 4 + (i * 0.8);
-      const ringGeo = new THREE.TorusGeometry(radius, 0.015, 16, 100);
+      const radius = 6 + (i * 1.5);
+      const ringGeo = new THREE.TorusGeometry(radius, 0.02, 24, 120);
       const ring = new THREE.Mesh(ringGeo, goldMat);
-      ring.rotation.x = Math.random() * Math.PI;
-      ring.rotation.y = Math.random() * Math.PI;
+      const baseRX = Math.random() * Math.PI;
+      const baseRY = Math.random() * Math.PI;
+      ring.rotation.x = baseRX;
+      ring.rotation.y = baseRY;
       scene.add(ring);
       orbits.push({
         mesh: ring,
-        speedX: (Math.random() - 0.5) * 0.01,
-        speedY: (Math.random() - 0.5) * 0.01
+        baseRX,
+        baseRY,
+        offset: i * 0.5
       });
     }
 
-    // 4. Particle System (Golden Dust)
-    const particlesCount = 1500;
+    // 4. Particle System (Golden Dust) — everywhere
+    const particlesCount = 6000;
     const positions = new Float32Array(particlesCount * 3);
     for (let i = 0; i < particlesCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 15;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 15;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+      positions[i * 3] = (Math.random() - 0.5) * 50;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 40;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 30;
     }
     const particlesGeo = new THREE.BufferGeometry();
     particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particlesMat = new THREE.PointsMaterial({
       color: GOLD_COLOR,
-      size: 0.025,
+      size: 0.04,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.8,
       blending: THREE.AdditiveBlending
     });
     const particles = new THREE.Points(particlesGeo, particlesMat);
     scene.add(particles);
+
+    // Second layer — tiny bright sparks
+    const sparkCount = 2000;
+    const sparkPos = new Float32Array(sparkCount * 3);
+    for (let i = 0; i < sparkCount; i++) {
+      sparkPos[i * 3] = (Math.random() - 0.5) * 60;
+      sparkPos[i * 3 + 1] = (Math.random() - 0.5) * 50;
+      sparkPos[i * 3 + 2] = (Math.random() - 0.5) * 40;
+    }
+    const sparkGeo = new THREE.BufferGeometry();
+    sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+    const sparkMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.015,
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending
+    });
+    const sparks = new THREE.Points(sparkGeo, sparkMat);
+    scene.add(sparks);
 
     // 5. Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
@@ -136,7 +160,7 @@ export default function MonolithPortal() {
     topLight.position.set(0, 8, 2);
     scene.add(topLight);
 
-    camera.position.z = 10;
+    camera.position.z = 16;
 
     // Interaction State
     const mouse = { x: 0, y: 0 };
@@ -172,18 +196,31 @@ export default function MonolithPortal() {
 
       mainGroup.position.y = Math.sin(time * 0.5) * 0.15;
 
-      orbits.forEach(orbit => {
-        orbit.mesh.rotation.x += orbit.speedX;
-        orbit.mesh.rotation.y += orbit.speedY;
+      orbits.forEach((orbit, idx) => {
+        orbit.mesh.rotation.x += (orbit.baseRX + mouse.y * (0.6 + idx * 0.25) - orbit.mesh.rotation.x) * 0.03;
+        orbit.mesh.rotation.y += (orbit.baseRY + mouse.x * (0.8 + idx * 0.2) - orbit.mesh.rotation.y) * 0.03;
+        orbit.mesh.position.x += (-mouse.x * 0.5 * (1 + idx * 0.3) - orbit.mesh.position.x) * 0.02;
+        orbit.mesh.position.y += (mouse.y * 0.3 * (1 + idx * 0.2) - orbit.mesh.position.y) * 0.02;
+        orbit.mesh.position.z += (-mouse.x * mouse.y * 0.2 - orbit.mesh.position.z) * 0.01;
       });
 
       const posAttr = particles.geometry.attributes.position;
       const pos = posAttr.array as Float32Array;
       for (let i = 0; i < particlesCount; i++) {
-        pos[i * 3 + 1] += Math.sin(time + i) * 0.002;
-        pos[i * 3] += (mouse.x * 0.01);
+        pos[i * 3 + 1] += Math.sin(time * 0.8 + i * 0.01) * 0.003;
+        pos[i * 3] += (mouse.x * 0.015);
+        pos[i * 3 + 2] += Math.cos(time * 0.5 + i * 0.005) * 0.002;
       }
       posAttr.needsUpdate = true;
+
+      const sparkAttr = sparks.geometry.attributes.position;
+      const spark = sparkAttr.array as Float32Array;
+      for (let i = 0; i < sparkCount; i++) {
+        spark[i * 3 + 1] += Math.sin(time * 1.2 + i * 0.02) * 0.005;
+        spark[i * 3] += (mouse.x * 0.02);
+        spark[i * 3 + 2] += Math.cos(time * 0.7 + i * 0.01) * 0.003;
+      }
+      sparkAttr.needsUpdate = true;
 
       renderer.render(scene, camera);
     }

@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/index.ts",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": [
+          "server/data/images/**",
+          "server/data/*.json",
+          "server/.env"
+        ]
+      }
+    },
+    {
+      "src": "client/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "api/index.ts" },
+    { "src": "/images/(.*)", "dest": "api/index.ts" },
+    { "src": "/(.*)", "dest": "client/$1" }
+  ],
+  "installCommand": "cd server && npm install && cd ../client && npm install && cd .."
+}

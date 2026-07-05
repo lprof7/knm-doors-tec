@@ -1,6 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
 import { db, uploadImage } from '../services/firebase.service';
 
+export function debug(req: Request, res: Response) {
+  const key = process.env.REPLICATE_API_KEY || process.env.REPLICATE_API_TOKEN || '';
+  res.json({
+    replicateKeySet: !!key.trim(),
+    keyLength: key.trim().length,
+    keyPrefix: key.trim() ? key.trim().substring(0, 5) + '...' : 'N/A',
+    envKeys: Object.keys(process.env).filter(k => k.includes('REPLICATE') || k.includes('API')),
+  });
+}
+
 export async function get(req: Request, res: Response, next: NextFunction) {
   try {
     const config = await db.getDoc('brand', 'brand');

@@ -1,10 +1,16 @@
 import Replicate from 'replicate';
 import sharp from 'sharp';
 
-const apiKey = process.env.REPLICATE_API_KEY;
-console.log('[ReplicateService] Initializing with API key:', apiKey ? `${apiKey.substring(0, 8)}...` : 'NOT SET');
+let _replicate: Replicate | null = null;
 
-const replicate = apiKey ? new Replicate({ auth: apiKey }) : null;
+function getReplicate(): Replicate {
+  if (_replicate) return _replicate;
+  const key = (process.env.REPLICATE_API_KEY || process.env.REPLICATE_API_TOKEN || '').trim();
+  console.log('[ReplicateService] API key present:', !!key, 'length:', key.length);
+  if (!key) throw new Error('REPLICATE_API_KEY is not configured on the server. Please check your .env file.');
+  _replicate = new Replicate({ auth: key });
+  return _replicate;
+}
 
 const COMPOSE_PROMPT = (doorName: string) =>
   `Precisely composite the door from the top-right corner into the doorway opening in the main room photo.
@@ -66,9 +72,7 @@ export async function composeDoorIntoRoomWithReplicate(
   console.log('[ReplicateService] ===== COMPOSE DOOR INTO ROOM (Replicate) START =====');
   console.log('[ReplicateService] Door name:', doorName);
 
-  if (!replicate) {
-    throw new Error('REPLICATE_API_KEY is not configured on the server. Please check your .env file.');
-  }
+  const rep = getReplicate();
 
   let cleanDoor = doorImageBase64;
   if (doorImageBase64.startsWith('data:')) {
@@ -88,7 +92,7 @@ export async function composeDoorIntoRoomWithReplicate(
   console.log('[ReplicateService] Calling Replicate flux-kontext-pro...');
   const startTime = Date.now();
 
-  const output = await replicate.run(
+  const output = await rep.run(
     'black-forest-labs/flux-kontext-pro',
     {
       input: {
